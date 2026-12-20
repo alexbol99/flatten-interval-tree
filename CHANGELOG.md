@@ -25,6 +25,8 @@ Types only: no runtime or behavior changes, and no breaking changes for existing
 
 ## 2.0.0 (2025-10-14)
 
+Full notes: [v2.0.0 GitHub Release](https://github.com/alexbol99/flatten-interval-tree/releases/tag/v2.0.0).
+
 ### Breaking changes
 - **Bucketed values per key.** Identical interval keys share one node holding an array of values.
   - `exist(key)` checks that the key exists; `exist(key, value)` checks for that value in the bucket
