@@ -26,7 +26,7 @@
   "scripts": {
     "clean": "rm -rf dist",
     "type-check": "tsc --noEmit",
-    "test:types": "tsc -p tsconfig.types.json",
+    "test:types": "tsc -p test/tsconfig.json",
     "build": "npm run clean && rollup -c && node scripts/postbuild.mjs",
     "test": "npm run build && npm run test:types && node --loader ts-node/esm ./node_modules/mocha/bin/mocha.js --extensions ts 'test/*.ts'",
     "test:watch": "node --loader ts-node/esm ./node_modules/mocha/bin/mocha.js --extensions ts --watch 'test/*.ts'",
