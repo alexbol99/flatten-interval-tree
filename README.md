@@ -37,8 +37,9 @@ Keys with the same interval are now bucketed into a single node. This means mult
 No custom comparator is required for values. Equality for values is by strict equality (`===`) unless your value implements an `equal_to(other)` method.
 
 **Interval** can be a pair of numbers `[low, high]` (numeric pairs are normalized so that low <= high).
-User may also implement their own Interval class as an extension of the **IntervalBase** class.
-See Interval2d class in Interval.ts for an example of such extension.
+User may also implement their own Interval class, either as an extension of the **IntervalBase** class
+(see `Interval2D` in Interval.ts), or, since 2.1.0, as any class implementing the **IntervalLike** interface
+(see [Custom interval keys](#custom-interval-keys)).
 
 ### Example
 
@@ -138,7 +139,8 @@ Notes:
 - A complete example is in [test/fixtures/box.ts](test/fixtures/box.ts).
 
 ### Constructor
-Create a new instance of the interval tree. In TypeScript, you may optionally specify the value type V for stronger type hints.
+Create a new instance of the interval tree. In TypeScript, you may optionally specify the value type V for stronger type hints,
+and the key type K (default `IntervalBase`) when keys are a custom `IntervalLike` class.
 ```ts
 // Without explicit value type (values default to unknown/any as inferred)
 const tree = new IntervalTree();
@@ -146,6 +148,9 @@ const tree = new IntervalTree();
 // With explicit value type V
 const treeStrings = new IntervalTree<string>();
 const treeObjects = new IntervalTree<{ id: number; name: string }>();
+
+// With explicit key type K (see Custom interval keys)
+const treeBoxes = new IntervalTree<string, Box>();
 ```
 
 ### Insert(key[, value])
@@ -224,7 +229,7 @@ const size = tree.size
 ```
 
 ### Keys
-Returns tree keys in ascendant order (getter)
+Returns tree keys in ascendant order (getter). Each key is returned as `key.output()`, e.g. `[low, high]` for `Interval`.
 ```javascript
 const keys = tree.keys
 ```
@@ -248,7 +253,7 @@ tree.forEach( (key, value) => console.log(value) )
 ```
 
 ### Map(callback)
-Creates new tree with same keys using callback to transform (key,value) to a new value
+Creates new tree with same keys (and the same key type K) using callback to transform (value, key) to a new value
 ```javascript
 let tree1 = tree.map((value, key) => (key.high-key.low))
 ```
@@ -297,7 +302,8 @@ The output is written into the docs/ folder.
 
 ## Tests
 ```bash
-npm test
+npm test            # build, type tests, then mocha
+npm run test:types  # type tests only (tsc -p test/tsconfig.json)
 ```
 ## Contributors
 
