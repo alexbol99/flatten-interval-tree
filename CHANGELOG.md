@@ -1,7 +1,6 @@
 # Changelog
 
 All notable changes to this project are documented in this file.
-For the 2.0.0 release details see [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 ## 2.1.0
 
@@ -23,3 +22,38 @@ Types only: no runtime or behavior changes, and no breaking changes for existing
 - `IntervalTree<V>` (default key type) still accepts numeric pairs and `IntervalBase` instances, and
   now also any `IntervalLike`. `keys`/`items` keep returning `any` keys for the default key type.
 - With a custom key type, e.g. `IntervalTree<V, Box>`, only `Box` keys are accepted (no numeric pairs).
+
+## 2.0.0 (2025-10-14)
+
+### Breaking changes
+- **Bucketed values per key.** Identical interval keys share one node holding an array of values.
+  - `exist(key)` checks that the key exists; `exist(key, value)` checks for that value in the bucket
+    (strict equality, unless the value implements `equal_to(other)`).
+  - `remove(key)` removes the whole node; `remove(key, value)` removes one value, and the node once its bucket is empty.
+- **Interval comparison and augmentation.** Static comparison helpers were removed; ordering and
+  intersection are instance methods of `IntervalBase` and its subclasses, and the augmented `max`
+  is computed with instance `merge()`.
+
+### Added
+- `IntervalBase` abstraction, with `Interval` (1D: number, bigint, string, Date endpoints) and
+  `Interval2D` (lexicographic 2D intervals with `[x, y]` endpoints).
+- `iterate()` with no arguments yields all values in ascending key order; `iterate(interval)` starts
+  from the lowest intersecting or following key. Optional `(value, key) => output` mapper for `search` and `iterate`.
+- BigInt endpoints for the default `Interval`.
+- Public types `Comparable` and `IntervalInput`; overloads infer mapper output types; declaration
+  shims for `dist/main*.d.ts`.
+
+### Changed
+- Codebase migrated to TypeScript, built with Rollup; tests migrated to TypeScript.
+- TypeDoc API docs under `docs/` with live RunKit examples.
+
+### Migration from 1.x
+1. If you relied on separate nodes for identical intervals, work with value buckets instead, using
+   `exist(key, value)` and `remove(key, value)` for individual values.
+2. Custom interval types: extend `IntervalBase` and override instance methods instead of static helpers
+   (since 2.1.0 you can also implement `IntervalLike` instead).
+3. Import from the package root (`@flatten-js/interval-tree`) to get the main types.
+4. When mixing BigInt and number endpoints, cast where needed to satisfy TypeScript.
+
+Notes: `Date` endpoints work with the default `Interval`. `Interval2D` uses lexicographic ordering;
+check that it matches your spatial semantics before using it for geometry.
