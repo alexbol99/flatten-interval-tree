@@ -145,7 +145,7 @@ class Node {
                 }
             }
             else {
-                // Assume a concrete IntervalBase implementation was passed
+                // Assume an interval key (IntervalBase subclass or IntervalLike implementation) was passed
                 this.item.key = key;
             }
         }
@@ -194,6 +194,8 @@ class Node {
     }
     update_max() {
         // use key (Interval) max property instead of key.high
+        // max of a generic key is either K['max'] or the result of a previous merge(),
+        // so merging goes through the IntervalLike contract
         this.max = this.item.key ? this.item.key.max : undefined;
         if (this.right && this.right.max) {
             this.max = this.max ? this.max.merge(this.right.max) : this.right.max;
@@ -229,6 +231,10 @@ class Node {
  * Implementation of interval binary search tree
  * Interval tree stores items which are couples of {key:interval, value: value}
  * Interval is an object with high and low properties or simply pair [low,high] of numeric values
+ *
+ * @typeParam V - type of stored values
+ * @typeParam K - type of interval keys. Defaults to IntervalBase (Interval, Interval2D or a numeric
+ *   pair [low, high]). Any class implementing IntervalLike can be used instead.
  */
 class IntervalTree {
     /**
@@ -642,17 +648,15 @@ class IntervalTree {
      * @returns nearest forward node or null
      */
     tree_search_nearest_forward(node, search_node) {
+        const intersection = this.tree_search_first_interval(node, search_node);
+        if (intersection !== null) {
+            return intersection;
+        }
         let best = null;
         let curr = node;
         while (curr && curr !== this.nil_node) {
             if (curr.less_than(search_node)) {
-                if (curr.intersect(search_node)) {
-                    best = curr;
-                    curr = curr.left;
-                }
-                else {
-                    curr = curr.right;
-                }
+                curr = curr.right;
             }
             else {
                 if (!best || curr.less_than(best))
@@ -660,7 +664,7 @@ class IntervalTree {
                 curr = curr.left;
             }
         }
-        return best || null;
+        return best;
     }
     /**
      * Search all intervals intersecting given interval
@@ -680,6 +684,28 @@ class IntervalTree {
                 this.tree_search_interval(node.right, search_node, res);
             }
         }
+    }
+    /**
+     * Search first lowest interval intersecting given interval (the same as tree_search_intervals, but for a single interval)
+     * @param node - starting node
+     * @param search_node - search interval as node
+     * @return either found interval or null
+     */
+    tree_search_first_interval(node, search_node) {
+        if (node != null && node !== this.nil_node) {
+            if (node.left !== this.nil_node && !node.not_intersect_left_subtree(search_node)) {
+                const left_match = this.tree_search_first_interval(node.left, search_node);
+                if (left_match)
+                    return left_match;
+            }
+            if (node.intersect(search_node)) {
+                return node;
+            }
+            if (node.right !== this.nil_node && !node.not_intersect_right_subtree(search_node)) {
+                return this.tree_search_first_interval(node.right, search_node);
+            }
+        }
+        return null;
     }
     /**
      * Check if any interval intersects with given interval
