@@ -81,63 +81,6 @@ tree.insert(r1, 'R1');
 tree.insert(r2, 'R2');
 ```
 
-## Custom interval keys
-Since 2.1.0 any class can be used as a tree key by implementing the `IntervalLike<T>` interface,
-without extending `IntervalBase`. `T` is the endpoint type, e.g. a point `{x, y}`.
-`low` and `high` are read-only, so they may be plain fields or getters.
-
-```ts
-import type { IntervalLike } from '@flatten-js/interval-tree';
-
-interface IntervalLike<T> {
-    readonly low: T;
-    readonly high: T;
-    readonly max: IntervalLike<T>;              // augmentation value, usually a copy of the key
-    less_than(other: this): boolean;            // ordering of keys in the tree
-    equal_to(other: this): boolean;             // keys equal -> values share one node
-    intersect(other: this): boolean;            // used by search / intersect_any / iterate
-    merge(other: this): IntervalLike<T>;        // combines max values of subtrees
-    output(): unknown;                          // what tree.keys / tree.items return
-    comparable_less_than(a: T, b: T): boolean;  // compares endpoints to prune subtrees
-}
-```
-
-Pass the key type as the second type parameter, `IntervalTree<V, K>`, to get precise key types in
-`search`/`iterate` mappers, `forEach`, `map`, `keys` and `items`:
-
-```ts
-import IntervalTree, { type IntervalLike } from '@flatten-js/interval-tree';
-
-type PointLike = { x: number; y: number };
-
-class Box implements IntervalLike<PointLike> {
-    constructor(public xmin: number, public ymin: number, public xmax: number, public ymax: number) {}
-    get low() { return { x: this.xmin, y: this.ymin }; }
-    get high() { return { x: this.xmax, y: this.ymax }; }
-    get max() { return new Box(this.xmin, this.ymin, this.xmax, this.ymax); }
-    less_than(other: Box) { /* order by low corner, then high corner */ return false; }
-    equal_to(other: Box) { /* ... */ return false; }
-    intersect(other: Box) { /* 2D overlap */ return false; }
-    merge(other: Box) { /* bounding box of both */ return this; }
-    output() { return [this.xmin, this.ymin, this.xmax, this.ymax]; }
-    comparable_less_than(a: PointLike, b: PointLike) { return a.x < b.x; }
-}
-
-const tree = new IntervalTree<string, Box>();
-tree.insert(new Box(0, 0, 2, 2), 'A');                     // no casts needed
-const hits = tree.search(new Box(1, 1, 3, 3));              // string[]
-const keys = tree.search(new Box(1, 1, 3, 3), (v, key) => key); // Box[]
-```
-
-Notes:
-- `comparable_less_than(max.high, query.low)` and `comparable_less_than(query.high, max.low)` must
-  be true only when nothing in a subtree can intersect the query; `max` values are combined with
-  `merge()`, so `merge` must return a range that covers both arguments.
-- With a custom key type, numeric pairs `[low, high]` are not accepted (they would be converted to a
-  1D `Interval`). A tree with the default key type (`IntervalTree<V>`) keeps accepting pairs and
-  any `IntervalLike`, but then types mapper keys as `IntervalBase`.
-- A complete example is in [test/fixtures/box.ts](test/fixtures/box.ts).
-
 ### Constructor
 Create a new instance of the interval tree. In TypeScript, you may optionally specify the value type V for stronger type hints,
 and the key type K (default `IntervalBase`) when keys are a custom `IntervalLike` class.
@@ -286,6 +229,78 @@ for (let key of tree.iterate([5,5], (value, key) => key)) {
     console.log(key);
 }
 ```
+
+## Custom interval keys
+Since 2.1.0 any class can be used as a tree key by implementing the `IntervalLike<T>` interface,
+without extending `IntervalBase`. `T` is the endpoint type, e.g. a point `{x, y}`.
+`low` and `high` are read-only, so they may be plain fields or getters.
+
+```ts
+// Shape of the interface exported by the package (for reference)
+interface IntervalLike<T> {
+    readonly low: T;
+    readonly high: T;
+    readonly max: IntervalLike<T>;              // augmentation value, usually a copy of the key
+    less_than(other: this): boolean;            // ordering of keys in the tree
+    equal_to(other: this): boolean;             // keys equal -> values share one node
+    intersect(other: this): boolean;            // used by search / intersect_any / iterate
+    merge(other: this): IntervalLike<T>;        // combines max values of subtrees
+    output(): unknown;                          // what tree.keys / tree.items return
+    comparable_less_than(a: T, b: T): boolean;  // compares endpoints to prune subtrees
+}
+```
+
+Pass the key type as the second type parameter, `IntervalTree<V, K>`, to get precise key types in
+`search`/`iterate` mappers, `forEach`, `map`, `keys` and `items`:
+
+```ts
+import IntervalTree, { type IntervalLike } from '@flatten-js/interval-tree';
+
+type PointLike = { x: number; y: number };
+
+class Box implements IntervalLike<PointLike> {
+    constructor(public xmin: number, public ymin: number, public xmax: number, public ymax: number) {}
+    get low() { return { x: this.xmin, y: this.ymin }; }
+    get high() { return { x: this.xmax, y: this.ymax }; }
+    get max() { return new Box(this.xmin, this.ymin, this.xmax, this.ymax); }
+    // order by low corner, then high corner (lexicographic on x, then y)
+    less_than(other: Box) {
+        const k = (b: Box) => [b.xmin, b.ymin, b.xmax, b.ymax];
+        const a = k(this), b = k(other);
+        for (let i = 0; i < 4; i++) if (a[i] !== b[i]) return a[i] < b[i];
+        return false;
+    }
+    equal_to(other: Box) {
+        return this.xmin === other.xmin && this.ymin === other.ymin &&
+            this.xmax === other.xmax && this.ymax === other.ymax;
+    }
+    intersect(other: Box) {
+        return !(this.xmax < other.xmin || other.xmax < this.xmin ||
+            this.ymax < other.ymin || other.ymax < this.ymin);
+    }
+    merge(other: Box) { // bounding box of both
+        return new Box(Math.min(this.xmin, other.xmin), Math.min(this.ymin, other.ymin),
+            Math.max(this.xmax, other.xmax), Math.max(this.ymax, other.ymax));
+    }
+    output() { return [this.xmin, this.ymin, this.xmax, this.ymax]; }
+    // prune subtrees by x only: boxes that don't overlap in x can't intersect
+    comparable_less_than(a: PointLike, b: PointLike) { return a.x < b.x; }
+}
+
+const tree = new IntervalTree<string, Box>();
+tree.insert(new Box(0, 0, 2, 2), 'A');                     // no casts needed
+const hits = tree.search(new Box(1, 1, 3, 3));              // string[]
+const keys = tree.search(new Box(1, 1, 3, 3), (v, key) => key); // Box[]
+```
+
+Notes:
+- `comparable_less_than(max.high, query.low)` and `comparable_less_than(query.high, max.low)` must
+  be true only when nothing in a subtree can intersect the query; `max` values are combined with
+  `merge()`, so `merge` must return a range that covers both arguments.
+- With a custom key type, numeric pairs `[low, high]` are not accepted (they would be converted to a
+  1D `Interval`). A tree with the default key type (`IntervalTree<V>`) keeps accepting pairs and
+  any `IntervalLike`, but then types mapper keys as `IntervalBase`.
+- A complete example is in [test/fixtures/box.ts](test/fixtures/box.ts).
 
 ## Documentation
 API reference is now generated with TypeDoc and published to GitHub Pages.
