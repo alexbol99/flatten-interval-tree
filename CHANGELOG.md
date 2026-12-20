@@ -4,7 +4,8 @@ All notable changes to this project are documented in this file.
 
 ## 2.1.0
 
-Types only: no runtime or behavior changes, and no breaking changes for existing TypeScript users.
+No runtime or behavior changes (the built bundles are identical apart from comments), and no breaking
+changes for existing TypeScript users. The release adds generic key typings and drops an unused dependency.
 
 ### Added
 - `IntervalLike<T>` interface: the structural contract for tree keys. Any class implementing it can
@@ -22,6 +23,10 @@ Types only: no runtime or behavior changes, and no breaking changes for existing
 - `IntervalTree<V>` (default key type) still accepts numeric pairs and `IntervalBase` instances, and
   now also any `IntervalLike`. `keys`/`items` keep returning `any` keys for the default key type.
 - With a custom key type, e.g. `IntervalTree<V, Box>`, only `Box` keys are accepted (no numeric pairs).
+
+### Removed
+- `tslib` runtime dependency: the bundles never imported it. It is now a dev dependency (needed by the
+  Rollup TypeScript plugin), and `importHelpers` is off so any future helpers are inlined. Bundles are unchanged.
 
 ## 2.0.0 (2025-10-14)
 
