@@ -4,8 +4,12 @@ All notable changes to this project are documented in this file.
 
 ## 2.1.0
 
-No runtime or behavior changes (the built bundles are identical apart from comments), and no breaking
-changes for existing TypeScript users. The release adds generic key typings and drops an unused dependency.
+Adds generic key typings, fixes `iterate(interval)` start position, and drops an unused dependency.
+No breaking changes for existing TypeScript users.
+
+### Fixed
+- `iterate(interval)` now starts from the first stored interval that intersects `interval`, regardless of
+  insertion history; previously it could start from a later intersecting interval (#61, thanks @romikzo).
 
 ### Added
 - `IntervalLike<T>` interface: the structural contract for tree keys. Any class implementing it can
