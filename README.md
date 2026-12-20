@@ -1,5 +1,6 @@
 # Interval Tree
 [![npm version](https://badge.fury.io/js/%40flatten-js%2Finterval-tree.svg)](https://badge.fury.io/js/%40flatten-js%2Finterval-tree)
+[![Snyk security](https://snyk.io/test/npm/@flatten-js/interval-tree/badge.svg)](https://security.snyk.io/package/npm/%40flatten-js%2Finterval-tree)
 [![CI](https://github.com/alexbol99/flatten-interval-tree/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/alexbol99/flatten-interval-tree/actions/workflows/ci.yml)
 
 The package **@flatten-js/interval-tree** is an implementation of interval binary search tree according to Cormen et al. Introduction to Algorithms (2009, Section 14.3: Interval trees, pp. 348–354).
