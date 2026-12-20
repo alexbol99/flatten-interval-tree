@@ -5,23 +5,27 @@
 import Node from './Node';
 import { IntervalBase } from './Interval';
 import { RB_TREE_COLOR_BLACK, RB_TREE_COLOR_RED } from '../utils/constants';
-import type { IntervalInput } from '../types';
+import type { AnyIntervalLike, KeyInput, KeyOutput } from '../types';
 
 /**
  * Implementation of interval binary search tree
  * Interval tree stores items which are couples of {key:interval, value: value}
  * Interval is an object with high and low properties or simply pair [low,high] of numeric values
+ *
+ * @typeParam V - type of stored values
+ * @typeParam K - type of interval keys. Defaults to IntervalBase (Interval, Interval2D or a numeric
+ *   pair [low, high]). Any class implementing IntervalLike can be used instead.
  */
-class IntervalTree<V = unknown> {
-    root: Node<V> | null;
-    nil_node: Node<V>;
+class IntervalTree<V = unknown, K extends AnyIntervalLike = IntervalBase> {
+    root: Node<V, K> | null;
+    nil_node: Node<V, K>;
 
     /**
      * Construct new empty instance of IntervalTree
      */
     constructor() {
         this.root = null;
-        this.nil_node = new Node<V>();
+        this.nil_node = new Node<V, K>();
     }
 
     /**
@@ -38,10 +42,10 @@ class IntervalTree<V = unknown> {
      * Returns array of sorted keys in the ascending order
      * @returns {Array}
      */
-    get keys(): any[] {
-        const res: any[] = [];
+    get keys(): KeyOutput<K>[] {
+        const res: KeyOutput<K>[] = [];
         this.tree_walk(this.root, (node) =>
-            res.push(node.item.key!.output())
+            res.push(node.item.key!.output() as KeyOutput<K>)
         );
         return res;
     }
@@ -62,10 +66,10 @@ class IntervalTree<V = unknown> {
      * Returns array of items (<key,value> pairs) in the ascended keys order
      * @returns {Array}
      */
-    get items(): Array<{ key: any; value: V }> {
-        const res: Array<{ key: any; value: V }> = [];
+    get items(): Array<{ key: KeyOutput<K>; value: V }> {
+        const res: Array<{ key: KeyOutput<K>; value: V }> = [];
         this.tree_walk(this.root, (node) => {
-            const keyOut = node.item.key!.output();
+            const keyOut = node.item.key!.output() as KeyOutput<K>;
             for (const v of node.item.values) {
                 res.push({ key: keyOut, value: v });
             }
@@ -94,15 +98,15 @@ class IntervalTree<V = unknown> {
      * @param value - value representing any object (optional)
      * @returns returns reference to inserted node
      */
-    insert(key: IntervalInput, value: V = key as any): Node<V> | undefined {
+    insert(key: KeyInput<K>, value: V = key as any): Node<V, K> | undefined {
         if (key === undefined) return;
         // If node with the same key exists, append value to its bucket
-        const existing = this.tree_search(this.root, new Node<V>(key));
+        const existing = this.tree_search(this.root, new Node<V, K>(key));
         if (existing) {
             existing.item.values.push(value as any);
             return existing;
         }
-        const insert_node = new Node<V>(key, value, this.nil_node, this.nil_node, null, RB_TREE_COLOR_RED);
+        const insert_node = new Node<V, K>(key, value, this.nil_node, this.nil_node, null, RB_TREE_COLOR_RED);
         this.tree_insert(insert_node);
         this.recalc_max(insert_node);
         return insert_node;
@@ -114,8 +118,8 @@ class IntervalTree<V = unknown> {
      * @param value - value object to be checked
      * @returns true if item {key, value} exist in the tree, false otherwise
      */
-    exist(key: IntervalInput, value: V = key as any): boolean {
-        const node = this.tree_search(this.root, new Node<V>(key));
+    exist(key: KeyInput<K>, value: V = key as any): boolean {
+        const node = this.tree_search(this.root, new Node<V, K>(key));
         if (!node) return false;
         // If value is omitted (or equals key by default), treat as key existence
         if (arguments.length < 2 || value === (key as any)) return true;
@@ -129,8 +133,8 @@ class IntervalTree<V = unknown> {
      * @param value - value object
      * @returns deleted node or undefined if not found
      */
-    remove(key: IntervalInput, value: V = key as any): Node<V> | undefined {
-        const node = this.tree_search(this.root, new Node<V>(key));
+    remove(key: KeyInput<K>, value: V = key as any): Node<V, K> | undefined {
+        const node = this.tree_search(this.root, new Node<V, K>(key));
         if (!node) return undefined;
         // If value omitted, remove entire node
         if (arguments.length < 2) {
@@ -158,15 +162,15 @@ class IntervalTree<V = unknown> {
      * @returns {Array}
      */
     // Overloads for better type inference
-    search(interval: IntervalInput): V[];
-    search<T>(interval: IntervalInput, outputMapperFn: (value: V, key: IntervalBase) => T): T[];
+    search(interval: KeyInput<K>): V[];
+    search<T>(interval: KeyInput<K>, outputMapperFn: (value: V, key: K) => T): T[];
     search(
-        interval: IntervalInput,
-        outputMapperFn: (value: V, key: IntervalBase) => any = (value, key) =>
+        interval: KeyInput<K>,
+        outputMapperFn: (value: V, key: K) => any = (value, key) =>
             value === (key as any) ? key.output() : value
     ): any[] {
-        const search_node = new Node<V>(interval);
-        const resp_nodes: Node<V>[] = [];
+        const search_node = new Node<V, K>(interval);
+        const resp_nodes: Node<V, K>[] = [];
         this.tree_search_interval(this.root, search_node, resp_nodes);
         const res: any[] = [];
         for (const node of resp_nodes) {
@@ -182,8 +186,8 @@ class IntervalTree<V = unknown> {
      * @param interval - search interval or tuple [low, high]
      * @returns {boolean}
      */
-    intersect_any(interval: IntervalInput): boolean {
-        const search_node = new Node<V>(interval);
+    intersect_any(interval: KeyInput<K>): boolean {
+        const search_node = new Node<V, K>(interval);
         return this.tree_find_any_interval(this.root, search_node);
     }
 
@@ -192,7 +196,7 @@ class IntervalTree<V = unknown> {
      * Method calls a callback function with two parameters (key, value)
      * @param visitor - function to be called for each tree item
      */
-    forEach(visitor: (key: IntervalBase, value: V) => void): void {
+    forEach(visitor: (key: K, value: V) => void): void {
         this.tree_walk(this.root, (node) => {
             for (const v of node.item.values) visitor(node.item.key!, v);
         });
@@ -202,11 +206,11 @@ class IntervalTree<V = unknown> {
      * Value Mapper. Walk through every node and map node value to another value
      * @param callback - function to be called for each tree item
      */
-    map<U>(callback: (value: V, key: IntervalBase) => U): IntervalTree<U> {
-        const tree = new IntervalTree<U>();
+    map<U>(callback: (value: V, key: K) => U): IntervalTree<U, K> {
+        const tree = new IntervalTree<U, K>();
         this.tree_walk(this.root, (node) => {
             for (const v of node.item.values) {
-                tree.insert(node.item.key!, callback(v, node.item.key!));
+                tree.insert(node.item.key! as KeyInput<K>, callback(v, node.item.key!));
             }
         });
         return tree;
@@ -220,16 +224,16 @@ class IntervalTree<V = unknown> {
      */
     // Overloads for better type inference
     iterate(): IterableIterator<V>;
-    iterate(interval: IntervalInput): IterableIterator<V>;
-    iterate<T>(interval: IntervalInput | undefined, outputMapperFn: (value: V, key: IntervalBase) => T): IterableIterator<T>;
+    iterate(interval: KeyInput<K>): IterableIterator<V>;
+    iterate<T>(interval: KeyInput<K> | undefined, outputMapperFn: (value: V, key: K) => T): IterableIterator<T>;
     *iterate(
-        interval?: IntervalInput,
-        outputMapperFn: (value: V, key: IntervalBase) => any = (value, key) =>
+        interval?: KeyInput<K>,
+        outputMapperFn: (value: V, key: K) => any = (value, key) =>
             value === (key as any) ? key.output() : value
     ): IterableIterator<any> {
-        let node: Node<V> | null = null;
+        let node: Node<V, K> | null = null;
         if (interval) {
-            node = this.tree_search_nearest_forward(this.root, new Node<V>(interval));
+            node = this.tree_search_nearest_forward(this.root, new Node<V, K>(interval));
         } else if (this.root) {
             node = this.local_minimum(this.root);
         }
@@ -245,7 +249,7 @@ class IntervalTree<V = unknown> {
      * Recalculate max property upward from given node to root
      * @param node - starting node
      */
-    recalc_max(node: Node<V>): void {
+    recalc_max(node: Node<V, K>): void {
         let node_current = node;
         while (node_current.parent != null) {
             node_current.parent.update_max();
@@ -257,9 +261,9 @@ class IntervalTree<V = unknown> {
      * Insert node into tree and rebalance
      * @param insert_node - node to insert
      */
-    tree_insert(insert_node: Node<V>): void {
-        let current_node: Node<V> | null = this.root;
-        let parent_node: Node<V> | null = null;
+    tree_insert(insert_node: Node<V, K>): void {
+        let current_node: Node<V, K> | null = this.root;
+        let parent_node: Node<V, K> | null = null;
 
         if (this.root == null || this.root === this.nil_node) {
             this.root = insert_node;
@@ -289,9 +293,9 @@ class IntervalTree<V = unknown> {
      * Restore red-black tree properties after insertion
      * @param insert_node - inserted node
      */
-    insert_fixup(insert_node: Node<V>): void {
-        let current_node: Node<V>;
-        let uncle_node: Node<V>;
+    insert_fixup(insert_node: Node<V, K>): void {
+        let current_node: Node<V, K>;
+        let uncle_node: Node<V, K>;
 
         current_node = insert_node;
         while (current_node !== this.root && current_node.parent!.color === RB_TREE_COLOR_RED) {
@@ -337,9 +341,9 @@ class IntervalTree<V = unknown> {
      * Delete node from tree and rebalance
      * @param delete_node - node to delete
      */
-    tree_delete(delete_node: Node<V>): void {
-        let cut_node: Node<V>;
-        let fix_node: Node<V>;
+    tree_delete(delete_node: Node<V, K>): void {
+        let cut_node: Node<V, K>;
+        let fix_node: Node<V, K>;
 
         if (delete_node.left === this.nil_node || delete_node.right === this.nil_node) {
             cut_node = delete_node;
@@ -383,9 +387,9 @@ class IntervalTree<V = unknown> {
      * Restore red-black tree properties after deletion
      * @param fix_node - node to fix from
      */
-    delete_fixup(fix_node: Node<V>): void {
+    delete_fixup(fix_node: Node<V, K>): void {
         let current_node = fix_node;
-        let brother_node: Node<V>;
+        let brother_node: Node<V, K>;
 
         while (
             current_node !== this.root &&
@@ -458,7 +462,7 @@ class IntervalTree<V = unknown> {
      * @param search_node - node to search for
      * @returns found node or undefined
      */
-    tree_search(node: Node<V> | null, search_node: Node<V>): Node<V> | undefined {
+    tree_search(node: Node<V, K> | null, search_node: Node<V, K>): Node<V, K> | undefined {
         if (node == null || node === this.nil_node) return undefined;
 
         if (search_node.equal_to(node)) {
@@ -477,8 +481,8 @@ class IntervalTree<V = unknown> {
      * @param search_node - search interval as node
      * @returns nearest forward node or null
      */
-    tree_search_nearest_forward(node: Node<V> | null, search_node: Node<V>): Node<V> | null {
-        let best: Node<V> | null = null;
+    tree_search_nearest_forward(node: Node<V, K> | null, search_node: Node<V, K>): Node<V, K> | null {
+        let best: Node<V, K> | null = null;
         let curr = node;
         while (curr && curr !== this.nil_node) {
             if (curr.less_than(search_node)) {
@@ -502,7 +506,7 @@ class IntervalTree<V = unknown> {
      * @param search_node - search interval as node
      * @param res - result array to collect found nodes
      */
-    tree_search_interval(node: Node<V> | null, search_node: Node<V>, res: Node<V>[]): void {
+    tree_search_interval(node: Node<V, K> | null, search_node: Node<V, K>, res: Node<V, K>[]): void {
         if (node != null && node !== this.nil_node) {
             if (node.left !== this.nil_node && !node.not_intersect_left_subtree(search_node)) {
                 this.tree_search_interval(node.left, search_node, res);
@@ -522,7 +526,7 @@ class IntervalTree<V = unknown> {
      * @param search_node - search interval as node
      * @returns true if intersection found
      */
-    tree_find_any_interval(node: Node<V> | null, search_node: Node<V>): boolean {
+    tree_find_any_interval(node: Node<V, K> | null, search_node: Node<V, K>): boolean {
         let found = false;
         if (node != null && node !== this.nil_node) {
             if (node.left !== this.nil_node && !node.not_intersect_left_subtree(search_node)) {
@@ -543,7 +547,7 @@ class IntervalTree<V = unknown> {
      * @param node - root of subtree
      * @returns node with minimum key
      */
-    local_minimum(node: Node<V>): Node<V> {
+    local_minimum(node: Node<V, K>): Node<V, K> {
         let node_min = node;
         while (node_min.left != null && node_min.left !== this.nil_node) {
             node_min = node_min.left;
@@ -556,7 +560,7 @@ class IntervalTree<V = unknown> {
      * @param node - root of subtree
      * @returns node with maximum key
      */
-    local_maximum(node: Node<V>): Node<V> {
+    local_maximum(node: Node<V, K>): Node<V, K> {
         let node_max = node;
         while (node_max.right != null && node_max.right !== this.nil_node) {
             node_max = node_max.right;
@@ -569,10 +573,10 @@ class IntervalTree<V = unknown> {
      * @param node - current node
      * @returns successor node or null
      */
-    tree_successor(node: Node<V>): Node<V> | null {
-        let node_successor: Node<V> | null;
-        let current_node: Node<V>;
-        let parent_node: Node<V> | null;
+    tree_successor(node: Node<V, K>): Node<V, K> | null {
+        let node_successor: Node<V, K> | null;
+        let current_node: Node<V, K>;
+        let parent_node: Node<V, K> | null;
 
         if (node.right !== this.nil_node) {
             node_successor = this.local_minimum(node.right!);
@@ -592,7 +596,7 @@ class IntervalTree<V = unknown> {
      * Left rotation around node x
      * @param x - node to rotate
      */
-    rotate_left(x: Node<V>): void {
+    rotate_left(x: Node<V, K>): void {
         const y = x.right!;
 
         x.right = y.left;
@@ -627,7 +631,7 @@ class IntervalTree<V = unknown> {
      * Right rotation around node y
      * @param y - node to rotate
      */
-    rotate_right(y: Node<V>): void {
+    rotate_right(y: Node<V, K>): void {
         const x = y.left!;
 
         y.left = x.right;
@@ -664,7 +668,7 @@ class IntervalTree<V = unknown> {
      * @param node - starting node for traversal (typically root)
      * @param action - callback function to be executed for each node
      */
-    tree_walk(node: Node<V> | null, action: (node: Node<V>) => void): void {
+    tree_walk(node: Node<V, K> | null, action: (node: Node<V, K>) => void): void {
         if (node != null && node !== this.nil_node) {
             this.tree_walk(node.left, action);
             action(node);
@@ -699,7 +703,7 @@ class IntervalTree<V = unknown> {
      * @returns black height
      * @throws Error if property is violated
      */
-    testBlackHeightProperty(node: Node<V>): number {
+    testBlackHeightProperty(node: Node<V, K>): number {
         let height = 0;
         let heightLeft = 0;
         let heightRight = 0;

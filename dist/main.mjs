@@ -145,7 +145,7 @@ class Node {
                 }
             }
             else {
-                // Assume a concrete IntervalBase implementation was passed
+                // Assume an interval key (IntervalBase subclass or IntervalLike implementation) was passed
                 this.item.key = key;
             }
         }
@@ -194,6 +194,8 @@ class Node {
     }
     update_max() {
         // use key (Interval) max property instead of key.high
+        // max of a generic key is either K['max'] or the result of a previous merge(),
+        // so merging goes through the IntervalLike contract
         this.max = this.item.key ? this.item.key.max : undefined;
         if (this.right && this.right.max) {
             this.max = this.max ? this.max.merge(this.right.max) : this.right.max;
@@ -229,6 +231,10 @@ class Node {
  * Implementation of interval binary search tree
  * Interval tree stores items which are couples of {key:interval, value: value}
  * Interval is an object with high and low properties or simply pair [low,high] of numeric values
+ *
+ * @typeParam V - type of stored values
+ * @typeParam K - type of interval keys. Defaults to IntervalBase (Interval, Interval2D or a numeric
+ *   pair [low, high]). Any class implementing IntervalLike can be used instead.
  */
 class IntervalTree {
     /**

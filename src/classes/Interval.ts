@@ -27,10 +27,10 @@
  * See the TypeScript types in src/types.ts for Comparable and accepted IntervalInput forms.
  */
 
-import type { Comparable } from '../types';
+import type { Comparable, IntervalLike } from '../types';
 
 // Abstract base for intervals. Concrete variants extend this.
-export abstract class IntervalBase {
+export abstract class IntervalBase implements IntervalLike<Comparable> {
     low: Comparable;
     high: Comparable;
 
