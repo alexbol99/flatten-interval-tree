@@ -155,6 +155,13 @@ declare class IntervalTree<V = unknown, K extends AnyIntervalLike = IntervalBase
      */
     tree_search_interval(node: Node<V, K> | null, search_node: Node<V, K>, res: Node<V, K>[]): void;
     /**
+     * Search first lowest interval intersecting given interval (the same as tree_search_intervals, but for a single interval)
+     * @param node - starting node
+     * @param search_node - search interval as node
+     * @return either found interval or null
+     */
+    tree_search_first_interval(node: Node<V, K> | null, search_node: Node<V, K>): Node<V, K> | null;
+    /**
      * Check if any interval intersects with given interval
      * @param node - starting node
      * @param search_node - search interval as node
