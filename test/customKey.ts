@@ -4,7 +4,7 @@
  */
 import { expect } from 'chai';
 import IntervalTree, { IntervalBase } from '../dist/main.mjs';
-import { Box } from './fixtures/box.ts';
+import { Box } from './fixtures/box.js';
 
 describe('#IntervalTree with custom IntervalLike keys', function () {
     const boxes = [
