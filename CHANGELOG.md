@@ -4,8 +4,11 @@ All notable changes to this project are documented in this file.
 
 ## 2.1.1
 
-No code changes. First release published from GitHub Actions through npm trusted publishing (OIDC),
-with provenance. 2.1.0 was published manually without provenance.
+First release published from GitHub Actions through npm trusted publishing (OIDC), with provenance.
+
+### Fixed
+- `iterate()` with no interval threw `Cannot read properties of null` on a tree emptied by `remove()`;
+  it now yields nothing.
 
 ### Changed
 - Release workflow publishes via trusted publishing (npm >= 11.5.1, no `NPM_TOKEN`), can be started

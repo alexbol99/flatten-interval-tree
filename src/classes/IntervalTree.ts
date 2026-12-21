@@ -234,7 +234,7 @@ class IntervalTree<V = unknown, K extends AnyIntervalLike = IntervalBase> {
         let node: Node<V, K> | null = null;
         if (interval) {
             node = this.tree_search_nearest_forward(this.root, new Node<V, K>(interval));
-        } else if (this.root) {
+        } else if (!this.isEmpty()) {
             node = this.local_minimum(this.root);
         }
         while (node) {

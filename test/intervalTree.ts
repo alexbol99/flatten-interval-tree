@@ -468,4 +468,14 @@ describe('#IntervalTree Interval2D', function () {
         const res = tree.search(new Interval2D([2, 0], [3, 1]));
         expect(res).to.deep.equal([]);
     });
+    it('Iterate over a tree emptied by remove() yields nothing', function () {
+        const tree = new IntervalTree<string>();
+        tree.insert([1, 2], 'a');
+        tree.insert([3, 4], 'b');
+        tree.remove([1, 2], 'a');
+        tree.remove([3, 4], 'b');
+        expect(tree.isEmpty()).to.be.true;
+        expect([...tree.iterate()]).to.deep.equal([]);
+        expect([...tree.iterate([0, 5])]).to.deep.equal([]);
+    });
 });
