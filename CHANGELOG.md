@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented in this file.
 
+## 2.1.1
+
+First release published from GitHub Actions through npm trusted publishing (OIDC), with provenance.
+
+### Fixed
+- `iterate()` with no interval threw `Cannot read properties of null` on a tree emptied by `remove()`;
+  it now yields nothing.
+
+### Changed
+- Release workflow publishes via trusted publishing (npm >= 11.5.1, no `NPM_TOKEN`), can be started
+  manually, and skips publishing a version that is already on npm.
+
 ## 2.1.0
 
 Adds generic key typings, fixes `iterate(interval)` start position, and drops an unused dependency.
