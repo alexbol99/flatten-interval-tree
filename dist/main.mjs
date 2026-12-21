@@ -414,7 +414,7 @@ class IntervalTree {
         if (interval) {
             node = this.tree_search_nearest_forward(this.root, new Node(interval));
         }
-        else if (!this.isEmpty()) {
+        else if (this.root && this.root !== this.nil_node) {
             node = this.local_minimum(this.root);
         }
         while (node) {
