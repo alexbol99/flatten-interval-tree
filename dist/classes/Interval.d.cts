@@ -25,7 +25,7 @@
  *
  * See the TypeScript types in src/types.ts for Comparable and accepted IntervalInput forms.
  */
-import type { Comparable, IntervalLike } from '../types';
+import type { Comparable, IntervalLike } from '../types.cjs';
 export declare abstract class IntervalBase implements IntervalLike<Comparable> {
     low: Comparable;
     high: Comparable;
@@ -56,4 +56,4 @@ export declare class Interval2D extends IntervalBase {
     output(): [[number, number], [number, number]];
 }
 export default Interval;
-//# sourceMappingURL=Interval.d.ts.map
+//# sourceMappingURL=Interval.d.cts.map

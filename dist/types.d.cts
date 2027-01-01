@@ -1,7 +1,7 @@
 /**
  * Shared type definitions for the interval-tree library
  */
-import type { IntervalBase } from './classes/Interval';
+import type { IntervalBase } from './classes/Interval.cjs';
 export type Comparable = number | bigint | string | Date | [number, number];
 /**
  * Structural contract for anything that can be used as a key in IntervalTree.
@@ -50,4 +50,4 @@ export type KeyInput<K extends AnyIntervalLike> = IntervalBase extends K ? Inter
 export type KeyOutput<K extends AnyIntervalLike> = IntervalBase extends K ? any : ReturnType<K['output']>;
 /** Type of the augmented `max` value stored in tree nodes for key type K. */
 export type MaxOf<K extends AnyIntervalLike> = K['max'] | ReturnType<K['merge']>;
-//# sourceMappingURL=types.d.ts.map
+//# sourceMappingURL=types.d.cts.map

@@ -2,9 +2,9 @@
  * Created by Alex Bol on 4/1/2017.
  */
 
-import Interval, { IntervalBase } from './Interval';
-import { RB_TREE_COLOR_BLACK, type NodeColor } from '../utils/constants';
-import type { AnyIntervalLike, KeyInput, MaxOf } from '../types';
+import Interval, { IntervalBase } from './Interval.js';
+import { RB_TREE_COLOR_BLACK, type NodeColor } from '../utils/constants.js';
+import type { AnyIntervalLike, KeyInput, MaxOf } from '../types.js';
 
 class Node<V = any, K extends AnyIntervalLike = IntervalBase> {
     left: Node<V, K> | null;

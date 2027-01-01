@@ -6,5 +6,5 @@
     "types": ["mocha", "node"]
   },
   "include": ["../src/**/*", "./**/*.ts"],
-  "exclude": []
+  "exclude": ["./consumer/**/*"]
 }

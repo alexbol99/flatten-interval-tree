@@ -1,6 +1,6 @@
 {
   "name": "@flatten-js/interval-tree",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "description": "Interval search tree with TypeScript support",
   "author": "Alex Bol",
   "license": "MIT",
@@ -10,9 +10,15 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
+      "import": {
+        "types": "./dist/main.d.mts",
+        "default": "./dist/main.mjs"
+      },
+      "require": {
+        "types": "./dist/main.d.cts",
+        "default": "./dist/main.cjs"
+      },
       "types": "./dist/index.d.ts",
-      "import": "./dist/main.mjs",
-      "require": "./dist/main.cjs",
       "default": "./dist/main.umd.js"
     }
   },
@@ -27,8 +33,9 @@
     "clean": "rm -rf dist",
     "type-check": "tsc --noEmit",
     "test:types": "tsc -p test/tsconfig.json",
+    "test:consumer": "tsc -p test/consumer/tsconfig.nodenext.json && tsc -p test/consumer/tsconfig.node16.json && tsc -p test/consumer/tsconfig.bundler.json",
     "build": "npm run clean && rollup -c && node scripts/postbuild.mjs",
-    "test": "npm run build && npm run test:types && node --loader ts-node/esm ./node_modules/mocha/bin/mocha.js --extensions ts 'test/*.ts'",
+    "test": "npm run build && npm run test:types && npm run test:consumer && node --loader ts-node/esm ./node_modules/mocha/bin/mocha.js --extensions ts 'test/*.ts'",
     "test:watch": "node --loader ts-node/esm ./node_modules/mocha/bin/mocha.js --extensions ts --watch 'test/*.ts'",
     "coverage": "c8 --reporter=html --reporter=text node --loader ts-node/esm ./node_modules/mocha/bin/mocha.js --extensions ts 'test/*.ts'",
     "docs": "typedoc",

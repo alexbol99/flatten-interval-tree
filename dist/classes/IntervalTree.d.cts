@@ -1,9 +1,9 @@
 /**
  * Created by Alex Bol on 3/31/2017.
  */
-import Node from './Node';
-import { IntervalBase } from './Interval';
-import type { AnyIntervalLike, KeyInput, KeyOutput } from '../types';
+import Node from './Node.cjs';
+import { IntervalBase } from './Interval.cjs';
+import type { AnyIntervalLike, KeyInput, KeyOutput } from '../types.cjs';
 /**
  * Implementation of interval binary search tree
  * Interval tree stores items which are couples of {key:interval, value: value}
@@ -217,4 +217,4 @@ declare class IntervalTree<V = unknown, K extends AnyIntervalLike = IntervalBase
     testBlackHeightProperty(node: Node<V, K>): number;
 }
 export default IntervalTree;
-//# sourceMappingURL=IntervalTree.d.ts.map
+//# sourceMappingURL=IntervalTree.d.cts.map

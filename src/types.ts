@@ -2,7 +2,7 @@
  * Shared type definitions for the interval-tree library
  */
 
-import type { IntervalBase } from './classes/Interval';
+import type { IntervalBase } from './classes/Interval.js';
 
 // Values that can be compared in this library
 // Includes primitives, Date, and simple tuple used by Interval2D
