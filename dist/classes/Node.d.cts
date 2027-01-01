@@ -1,9 +1,9 @@
 /**
  * Created by Alex Bol on 4/1/2017.
  */
-import { IntervalBase } from './Interval';
-import { type NodeColor } from '../utils/constants';
-import type { AnyIntervalLike, KeyInput, MaxOf } from '../types';
+import { IntervalBase } from './Interval.cjs';
+import { type NodeColor } from '../utils/constants.cjs';
+import type { AnyIntervalLike, KeyInput, MaxOf } from '../types.cjs';
 declare class Node<V = any, K extends AnyIntervalLike = IntervalBase> {
     left: Node<V, K> | null;
     right: Node<V, K> | null;
@@ -27,4 +27,4 @@ declare class Node<V = any, K extends AnyIntervalLike = IntervalBase> {
     not_intersect_right_subtree(search_node: Node<V, K>): boolean;
 }
 export default Node;
-//# sourceMappingURL=Node.d.ts.map
+//# sourceMappingURL=Node.d.cts.map

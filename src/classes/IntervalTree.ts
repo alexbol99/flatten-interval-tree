@@ -2,10 +2,10 @@
  * Created by Alex Bol on 3/31/2017.
  */
 
-import Node from './Node';
-import { IntervalBase } from './Interval';
-import { RB_TREE_COLOR_BLACK, RB_TREE_COLOR_RED } from '../utils/constants';
-import type { AnyIntervalLike, KeyInput, KeyOutput } from '../types';
+import Node from './Node.js';
+import { IntervalBase } from './Interval.js';
+import { RB_TREE_COLOR_BLACK, RB_TREE_COLOR_RED } from '../utils/constants.js';
+import type { AnyIntervalLike, KeyInput, KeyOutput } from '../types.js';
 
 /**
  * Implementation of interval binary search tree

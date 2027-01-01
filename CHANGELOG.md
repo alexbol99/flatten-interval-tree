@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented in this file.
 
+## 2.1.2
+
+Typings only; the runtime code is unchanged.
+
+### Fixed
+- Type declarations now resolve under `module`/`moduleResolution` `node16` and `nodenext` without
+  `skipLibCheck`: relative imports have file extensions (no more TS2834).
+- CommonJS consumers get CommonJS declarations (`.d.cts`) instead of ESM ones. Both formats share the same
+  class declarations, so a tree or node can be passed between ESM and CommonJS code.
+
+### Added
+- `npm run test:consumer` (part of `npm test`) type-checks the built package as an ESM and a CommonJS
+  consumer under `nodenext`, `node16` and `bundler` resolution.
+
 ## 2.1.1
 
 First release published from GitHub Actions through npm trusted publishing (OIDC), with provenance.
